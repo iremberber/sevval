@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Şevi Kişisine Teslimat!</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #ffcef9;
+            text-align: center;
+            padding: 50px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            transition: background 1s ease;
+        }
+        
+        .container {
+            background-color: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+            transition: all 0.5s ease;
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 2.2em;
+            margin-bottom: 20px;
+            transition: color 0.5s ease;
+        }
+        
+        p {
+            font-size: 1.1em;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .message-button {
+            background-color: #ff33a3;
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(233, 55, 177, 0.3);
+        }
+        
+        .message-button:hover {
+            background-color: #ff0073;
+            transform: translateY(-2px);
+        }
+        
+        .birthday-message {
+            margin-top: 30px;
+            padding: 25px;
+            background-color: #fff9fc;
+            border-radius: 15px;
+            border-left: 5px solid #ff66b2;
+            display: none;
+            animation: fadeIn 0.8s ease;
+            font-size: 1.3em;
+            color: #d63384;
+            font-weight: bold;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .balloon {
+            position: fixed;
+            width: 40px;
+            height: 50px;
+            background-color: #ff66b2;
+            border-radius: 50%;
+            animation: float 8s ease-in-out infinite;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        
+        .balloon:before {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 15px;
+            width: 10px;
+            height: 15px;
+            background-color: inherit;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        }
+        
+        .balloon:nth-child(2n) {
+            background-color: #66b2ff;
+        }
+        
+        .balloon:nth-child(3n) {
+            background-color: #66ffb2;
+        }
+        
+        .balloon:nth-child(4n) {
+            background-color: #ffb266;
+        }
+        
+        .balloon:nth-child(5n) {
+            background-color: #b266ff;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-25px) rotate(5deg); }
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            opacity: 0;
+            z-index: -1;
+        }
+        
+        .birthday-title {
+            display: none;
+            color: #ff66b2;
+            font-size: 2.8em;
+            margin-bottom: 20px;
+            animation: bounce 1s ease;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+            40% {transform: translateY(-20px);}
+            60% {transform: translateY(-10px);}
+        }
+        
+        .normal-title {
+            display: block;
+        }
+        
+        .birthday-mode .normal-title {
+            display: none;
+        }
+        
+        .birthday-mode .birthday-title {
+            display: block;
+        }
+        
+        .birthday-mode body {
+            background: linear-gradient(135deg, #ffccdd, #cce7ff);
+        }
+        
+        .birthday-mode .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .birthday-mode .balloon {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="normal-title">Gizemli Bir Mesajın Var!</h1>
+        <h1 class="birthday-title">🎉 DOĞUM GÜNÜN KUTLU OLSUN ŞEVİİİİİİ 🎂</h1>
+        
+        <p id="normal-text">Butona bastığında çok ama çok gizemli bir şey göreceksin... Yani bence. İnşallah.</p>
+        <p id="birthday-text" style="display:none;">Sevgili bestie'm, doğum gününü kutlamak için böyle bir şey hazırladım. Butona her bastığında kalbimden bir parça göreceksin<3</p>
+        
+        <button class="message-button" onclick="revealBirthday()" id="action-button">Hadi Bas Bas</button>
+        
+        <div id="message" class="birthday-message"></div>
+    </div>
+    
+    <script>
+        // İlk görünümde normal mesajlar
+        const normalMessages = [
+            "Selams! Senin için ufacık bir sürprizim var.",
+            "Aşağıdaki butona bastığında göreceksin.",
+            "Hazır mısın? Butona bas ve gör artıkkk",
+            "Seni bekliyorum aşkısı, hadi bas da gör."
+        ];
+        
+        // Doğum günü mesajları (butona bastıktan sonra)
+        const birthdayMessages = [
+            "2017'nin bir soğuk günü tanıştık seninle, bir daha hiç ayrılmamak üzere...",
+            "Sana burası kasıyo ya instaya mı geçsek dediğimde iyi ki beni sapık bi amca sanmadın...",
+            "Sapla şırıngayı koluma, kanasın... Ama fazla derine inme... Çünkü sen bunun için fazla harika bi hemşiresin 🌟",
+            "İyi ki sennn iyi ki senn iyi ki sen be aşkısı 🎈",
+            "Seninle elti olduğumuz zamanları özlüyorum azıcık... Az mı şeyler yaşadık?? 🎂",
+            "Ve bi gün o efsanevi yorum geldi... 'Yha yazar bu da senin farkın olsa gerek' 🥰",
+            "Neler yaşadık be Şevval, neler yaşadık be... 💫",
+            "Bir gün buluşacağız. 8 yıllık arkadaşlık bir noktada gerçeğe dönecek...",
+            "20 Ekim'in en güzel yanı, senin doğmuş olman.✨",
+            "Senin mutluluğun benim için bi ödül gibi bir şey. Ve ben ödüllendirilmeyi çok severim...🎁",
+            "Her zaman yalnızca 1 telefon uzağındayım... Uyumadığımda... Ve bazen sessizde de unutuyorum ama-",
+            "Bir gün, bir gün o challenge'ları tam olarak bitireceğiz. Gerçekten. O seri bitecek abi inan bana",
+            "Birbirimiz hakkında çok şey biliyoruz... En rezil phase'leri bile...",
+            "Biz seninle ekmekle tuz gibi yaz gününde buz gibi sekizle dokuz gibi AYRILAMAYIZZZ",
+            "Peki bende hala 오빠 olarak kayıtlı olduğunu biliyor muydun?",
+            "Olur da bir gün uzaklaşırsak diye anı defterime numaranı yazdım. Benden kurtuluşun yok kızım!",
+            "Düğününe kamuflajla gelsem?"
+        ];
+        
+        let birthdayRevealed = false;
+        
+        // Balonları oluştur (başlangıçta görünmez)
+        function createBalloons() {
+            for (let i = 0; i < 20; i++) {
+                const balloon = document.createElement('div');
+                balloon.className = 'balloon';
+                balloon.style.left = Math.random() * 100 + 'vw';
+                balloon.style.animationDelay = Math.random() * 5 + 's';
+                document.body.appendChild(balloon);
+            }
+        }
+        
+        // Konfeti efekti
+        function createConfetti() {
+            const colors = ['#ff66b2', '#66b2ff', '#66ffb2', '#ffb266', '#b266ff'];
+            for (let i = 0; i < 150; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+                document.body.appendChild(confetti);
+                
+                // Elementi temizle
+                setTimeout(() => {
+                    if (confetti.parentNode) {
+                        confetti.remove();
+                    }
+                }, 5000);
+            }
+        }
+        
+        // Animasyonu tanımla
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+                100% { opacity: 0; transform: translateY(100vh) rotate(${Math.random() * 360}deg); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // Doğum gününü ortaya çıkar
+        function revealBirthday() {
+            if (!birthdayRevealed) {
+                // İlk tıklamada doğum günü moduna geç
+                document.body.classList.add('birthday-mode');
+                document.getElementById('normal-text').style.display = 'none';
+                document.getElementById('birthday-text').style.display = 'block';
+                document.getElementById('action-button').textContent = 'Bas aşkısı';
+                birthdayRevealed = true;
+                
+                // Balonları göster
+                setTimeout(() => {
+                    const balloons = document.querySelectorAll('.balloon');
+                    balloons.forEach(balloon => {
+                        balloon.style.opacity = '1';
+                    });
+                }, 500);
+            }
+            
+            // Mesaj göster
+            const messageElement = document.getElementById('message');
+            let randomIndex;
+            
+            if (birthdayRevealed) {
+                randomIndex = Math.floor(Math.random() * birthdayMessages.length);
+                messageElement.textContent = birthdayMessages[randomIndex];
+            } else {
+                randomIndex = Math.floor(Math.random() * normalMessages.length);
+                messageElement.textContent = normalMessages[randomIndex];
+            }
+            
+            messageElement.style.display = 'block';
+            
+            // Konfeti efekti
+            createConfetti();
+        }
+        
+        // Sayfa yüklendiğinde balonları oluştur (görünmez)
+        window.onload = createBalloons;
+    </script>
+</body>
+</html>
